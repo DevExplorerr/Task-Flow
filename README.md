@@ -1,100 +1,57 @@
-# Task Flow - Smart Task Management App
+# Task Flow
 
-**From Chaos to Clarity - Stay Organized, Stay Focused.**
+Task Flow is a Flutter task manager backed by Firebase Authentication and Cloud Firestore. It supports per-user task lists, offline persistence, local reminders, and light and dark themes.
 
-Task Flow is a Flutter + Firebase-powered task management app designed to simplify productivity. With seamless task creation, reminders, and real-time cloud sync, it helps you stay in control of your daily goals across devices.
-
----
-
-## 📱 Screenshots
+## Screenshots
 
 | Home (Light) | Home (Dark) | Add Task | Drawer |
 |---------------|--------------|-----------|---------|
 | ![Home Light](assets/home_light.png) | ![Home Dark](assets/home_dark.png) | ![Add Task](assets/add_task.png) | ![Drawer](assets/drawer.png) |
 
-
----
-
 ## Features
 
-**Firebase Authentication** - Secure login & signup using email and password.  
-**Task CRUD Operations** - Add, edit, delete, and reorder tasks in real-time.  
-**Per-User Cloud Sync** - Each user’s tasks are stored under their unique UID in Firestore.  
-**Smart Reminders** - Get notified about upcoming tasks via local notifications.  
-**Customizable Themes** - Light, Dark, and System modes supported.  
-**Offline Support** - Tasks cached locally; auto-syncs when reconnected.  
-**Modern UX** - Smooth transitions, Cupertino bottom sheets.  
+- Create, edit, complete, search, and delete tasks; delete all tasks at once.
+- Sign up and sign in with email and password, reset a password, update a username, and change a password.
+- Store each user's tasks in Firestore and receive real-time updates.
+- Cache tasks locally and queue Firestore writes while offline.
+- Set one-time local reminders for tasks. Completed, deleted, expired, or removed-task reminders are not kept pending.
+- Disable reminders from Settings; enabling them again resynchronizes future, incomplete tasks.
+- Choose light, dark, or system theme.
 
----
+## Technology
 
-## Tech Stack
+- Flutter and Dart
+- Provider for app state
+- Firebase Authentication and Cloud Firestore
+- `flutter_local_notifications` and `permission_handler`
+- Shared Preferences for local settings
+- `timezone`, `intl`, and Google Fonts
 
-| Layer | Technology |
-|--------|-------------|
-| **Framework** | Flutter |
-| **State Management** | Provider |
-| **Backend** | Firebase Authentication & Firestore |
-| **Local Storage** | Shared Preferences |
-| **Notifications** | Flutter Local Notifications + Permission Handler |
-| **UI Frameworks** | Google Fonts |
-| **Other Packages** | modal_bottom_sheet, intl, permission_handler, provider |
+## Requirements
 
----
+- Flutter SDK with Dart `^3.6.1`
+- A Firebase project with Email/Password Authentication and Cloud Firestore enabled
+- Android Studio or another Flutter-supported development environment
 
-## Installation & Setup
+## Android reminders
 
-### 1️⃣ Prerequisites
-- Flutter SDK  
-- Firebase project (Firestore + Authentication)  
-- Android Studio / VS Code  
+- The app requests notification and exact-alarm access when a reminder is set, not while restoring reminders in the background.
+- If exact-alarm access is unavailable, the reminder is scheduled with Android's inexact allow-while-idle mode.
+- Reminders are one-time notifications; they do not repeat yearly.
+- On Tecno, Infinix, and itel phones, allow Task Flow to run under **App management > App launch** to improve background reminder delivery.
+- Users can disable notifications in the app's General settings. Re-enabling notifications reschedules future reminders for incomplete tasks.
 
-### 2️⃣ Clone Repository
-```bash
-git clone https://github.com/yourusername/task_flow.git
-cd task_flow
+## Project layout
+
+```text
+lib/
+  logic/
+    provider/   # Task, theme, and settings state
+    services/   # Firebase authentication and local notifications
+  presentation/ # Screens and reusable widgets
+test/           # Automated tests
+android/        # Android app and notification configuration
 ```
-
-### 3️⃣ Install Dependencies
-```bash
-flutter pub get
-```
-
-### 4️⃣ Setup Firebase
-1. Create a Firebase project.  
-2. Enable Authentication (Email/Password) and Firestore Database.  
-3. Download `google-services.json` and place it in:
-  
-   ```
-   android/app/google-services.json
-   ```
-5. Add your Firebase configuration in:  
-   ```dart
-   Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-   ```
-
-### 5️⃣ Run the App
-```bash
-flutter run
-```
-
----
-
-## Firestore Security Rules
-
-```js
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /users/{uid}/tasks/{taskId} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
-    }
-  }
-}
-```
-
-These rules ensure users can only access their own tasks.
-
----
 
 ## UI Highlights
 
@@ -103,8 +60,6 @@ These rules ensure users can only access their own tasks.
 - Snackbars for all user feedback  
 - Custom text fields, buttons, and date/time pickers  
 - Smooth light/dark theme switching  
-
----
 
 ## Core Functionalities
 
@@ -115,39 +70,12 @@ These rules ensure users can only access their own tasks.
 | **Theme Provider** | Toggles between light/dark/system modes |
 | **Notification Service** | Schedules, cancels, and handles reminders |
 
----
-
-## Testing
-
-Run widget & integration tests:
-
-```bash
-flutter test
-```
-
----
-
-## Build Release (Android)
-
-```bash
-flutter build apk --release
-```
-
-Generated file:  
-```
-build/app/outputs/flutter-apk/app-release.apk
-```
-
----
-
-## 👨‍💻 Developer
+## Developer
 
 **Muhammad Saad Jamal**  
-Flutter Developer | Firebase Enthusiast  
+Mobile App Developer (Flutter) 
 🌐 [Linkedin](https://www.linkedin.com/in/muhammadsaadjamal/)  
-✉️ saadj4775@gmail.com  
-
----
+✉️ hello@saadjamal.deb 
 
 ## Future Enhancements
 
