@@ -81,3 +81,7 @@ app.*.map.json
 
 # Logs
 *.log
+
+# Agent skills
+.agents/
+skills-lock.json
