@@ -5,8 +5,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:task_management_app/core/constants/app_colors.dart';
 import 'package:task_management_app/logic/provider/settings_provider.dart';
+import 'package:task_management_app/logic/provider/task_provider.dart';
 import 'package:task_management_app/logic/provider/theme_provider.dart';
-import 'package:task_management_app/logic/services/notification_service.dart';
 import 'package:task_management_app/presentation/widgets/app_bar/custom_app_bar.dart';
 import 'package:task_management_app/presentation/widgets/buttons/custom_button.dart';
 
@@ -27,6 +27,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
       case ThemeMode.system:
         return 'System (Default)';
     }
+  }
+
+  Future<void> _toggleNotifications(bool newValue) async {
+    await context.read<SettingsProvider>().toggleNotifications(newValue);
+    await context.read<TaskProvider>().setNotificationsEnabled(newValue);
   }
 
   @override
@@ -124,15 +129,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               trailing: Switch(
                 value: settingsProvider.notificationEnabled,
-                onChanged: (newValue) async {
-                  context
-                      .read<SettingsProvider>()
-                      .toggleNotifications(newValue);
-                  if (newValue) {
-                    await NotificationService.checkAndRequestPermission(
-                        context);
-                  }
-                },
+                onChanged: _toggleNotifications,
                 activeTrackColor:
                     brightnessCheck ? AppColors.white : AppColors.black,
                 activeThumbColor:
@@ -142,16 +139,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 inactiveTrackColor:
                     brightnessCheck ? AppColors.black : AppColors.white,
               ),
-              onTap: () async {
-                final currentValue = settingsProvider.notificationEnabled;
-                context
-                    .read<SettingsProvider>()
-                    .toggleNotifications(!currentValue);
-
-                if (!currentValue) {
-                  await NotificationService.checkAndRequestPermission(context);
-                }
-              },
+              onTap: () => _toggleNotifications(
+                !settingsProvider.notificationEnabled,
+              ),
             ),
           ],
         ),

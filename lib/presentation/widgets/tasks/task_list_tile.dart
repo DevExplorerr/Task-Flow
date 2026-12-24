@@ -12,6 +12,7 @@ class TaskListTile extends StatefulWidget {
   final void Function(String newTitle, DateTime? newReminder) onEdit;
   final bool isCompleted;
   final ValueChanged<bool> onStatusToggle;
+  final Future<void> Function(DateTime?)? onBeforeReminderSubmit;
   DateTime? reminderDateTime;
   TaskListTile({
     super.key,
@@ -21,6 +22,7 @@ class TaskListTile extends StatefulWidget {
     required this.isCompleted,
     required this.onStatusToggle,
     this.reminderDateTime,
+    this.onBeforeReminderSubmit,
   });
 
   @override
@@ -43,6 +45,7 @@ class _TaskListTileState extends State<TaskListTile> {
         buttonText: 'Save',
         controller: editController,
         initialReminder: widget.reminderDateTime,
+        onBeforeSubmit: widget.onBeforeReminderSubmit,
         onPressed: () {
           if (editController.text.trim().isNotEmpty) {
             widget.onEdit(editController.text.trim(), widget.reminderDateTime);

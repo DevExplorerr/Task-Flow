@@ -16,6 +16,7 @@ class CustomBottomSheet extends StatefulWidget {
   final TextEditingController controller;
   final ValueChanged<DateTime?> onReminderSelected;
   final DateTime? initialReminder;
+  final Future<void> Function(DateTime?)? onBeforeSubmit;
 
   const CustomBottomSheet({
     super.key,
@@ -26,6 +27,7 @@ class CustomBottomSheet extends StatefulWidget {
     required this.controller,
     required this.onReminderSelected,
     this.initialReminder,
+    this.onBeforeSubmit,
   });
 
   @override
@@ -79,9 +81,16 @@ class _CustomBottomSheetState extends State<CustomBottomSheet> {
                     CustomButton(
                       buttonText: widget.buttonText,
                       fontSize: 14,
-                      onPressed: () {
-                        widget.onPressed();
+                      onPressed: () async {
+                        final hasValidText =
+                            widget.controller.text.trim().isNotEmpty;
+                        if (hasValidText &&
+                            _selectedDateTime != null &&
+                            _selectedDateTime != widget.initialReminder) {
+                          await widget.onBeforeSubmit?.call(_selectedDateTime);
+                        }
                         widget.onReminderSelected(_selectedDateTime);
+                        widget.onPressed();
                       },
                     ),
                   ],

@@ -3,7 +3,10 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 import 'package:task_management_app/global/snackbar.dart';
+import 'package:task_management_app/logic/provider/settings_provider.dart';
+import 'package:task_management_app/logic/provider/task_provider.dart';
 import 'package:task_management_app/presentation/screens/home/change_password_screen.dart';
 import 'package:task_management_app/presentation/screens/home/delete_account_screen.dart';
 import 'package:task_management_app/presentation/screens/auth/login_screen.dart';
@@ -24,6 +27,7 @@ class HomeDrawer extends StatefulWidget {
 class _HomeDrawerState extends State<HomeDrawer> {
   void logout() async {
     try {
+      await context.read<TaskProvider>().stopListeningAndCancelNotifications();
       await authservice.value.logout();
 
       if (!mounted) return;
@@ -43,6 +47,7 @@ class _HomeDrawerState extends State<HomeDrawer> {
         MaterialPageRoute(builder: (_) => const LoginScreen()),
       );
     } on FirebaseAuthException catch (e) {
+      _resumeTaskListenerAfterFailure();
       if (!mounted) return;
       showFloatingSnackBar(
         context,
@@ -50,6 +55,7 @@ class _HomeDrawerState extends State<HomeDrawer> {
         backgroundColor: AppColors.error,
       );
     } catch (e) {
+      _resumeTaskListenerAfterFailure();
       if (!mounted) return;
       showFloatingSnackBar(
         context,
@@ -57,6 +63,14 @@ class _HomeDrawerState extends State<HomeDrawer> {
         backgroundColor: AppColors.error,
       );
     }
+  }
+
+  void _resumeTaskListenerAfterFailure() {
+    if (!mounted || authservice.value.currentUser == null) return;
+    context.read<TaskProvider>().resumeListening(
+          notificationsEnabled:
+              context.read<SettingsProvider>().notificationEnabled,
+        );
   }
 
   @override

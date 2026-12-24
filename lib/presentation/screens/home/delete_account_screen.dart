@@ -2,7 +2,10 @@
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:task_management_app/global/snackbar.dart';
+import 'package:task_management_app/logic/provider/settings_provider.dart';
+import 'package:task_management_app/logic/provider/task_provider.dart';
 import 'package:task_management_app/presentation/screens/auth/login_screen.dart';
 import 'package:task_management_app/logic/services/auth_service.dart';
 import 'package:task_management_app/core/constants/app_colors.dart';
@@ -61,6 +64,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen>
     setState(() => isLoading = true);
 
     try {
+      await context.read<TaskProvider>().stopListeningAndCancelNotifications();
       await authservice.value.deleteAccount(
         email: emailController.text.trim(),
         password: passwordController.text.trim(),
@@ -82,6 +86,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen>
         (route) => false,
       );
     } on FirebaseAuthException catch (e) {
+      _resumeTaskListenerAfterFailure();
       if (!mounted) return;
       showFloatingSnackBar(
         context,
@@ -89,6 +94,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen>
         backgroundColor: AppColors.error,
       );
     } catch (e) {
+      _resumeTaskListenerAfterFailure();
       if (!mounted) return;
       showFloatingSnackBar(
         context,
@@ -98,6 +104,14 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen>
     } finally {
       if (mounted) setState(() => isLoading = false);
     }
+  }
+
+  void _resumeTaskListenerAfterFailure() {
+    if (!mounted || authservice.value.currentUser == null) return;
+    context.read<TaskProvider>().resumeListening(
+          notificationsEnabled:
+              context.read<SettingsProvider>().notificationEnabled,
+        );
   }
 
   @override

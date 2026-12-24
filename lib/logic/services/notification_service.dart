@@ -1,14 +1,21 @@
 // ignore_for_file: use_build_context_synchronously
 
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:task_management_app/presentation/widgets/dialog/custom_confirmation_dialogbox.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tzdata;
 
 class NotificationService {
   static final _notificationsPlugin = FlutterLocalNotificationsPlugin();
+  static const _restrictedDeviceChannel =
+      MethodChannel('task_flow/restricted_device');
+  static const _restrictedDeviceReminderShownKey =
+      'restricted_device_reminder_shown';
 
   // Initialize plugin
   static Future<void> init() async {
@@ -61,6 +68,56 @@ class NotificationService {
     return false;
   }
 
+  static Future<void> requestExactAlarmPermission() async {
+    final androidPlugin =
+        _notificationsPlugin.resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>();
+    if (androidPlugin == null) return;
+
+    try {
+      final canScheduleExact =
+          await androidPlugin.canScheduleExactNotifications();
+      if (canScheduleExact != true) {
+        await androidPlugin.requestExactAlarmsPermission();
+      }
+    } on PlatformException {
+      // Scheduling will use the inexact mode when exact access is unavailable.
+    }
+  }
+
+  static Future<void> showRestrictedDeviceReminder(BuildContext context) async {
+    if (defaultTargetPlatform != TargetPlatform.android) return;
+
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool(_restrictedDeviceReminderShownKey) ?? false) return;
+    final isRestrictedManufacturer = await _restrictedDeviceChannel
+        .invokeMethod<bool>('isRestrictedManufacturer');
+    if (isRestrictedManufacturer != true) return;
+
+    if (!context.mounted) return;
+    await prefs.setBool(_restrictedDeviceReminderShownKey, true);
+
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Keep Task Flow reminders working'),
+        content: const Text(
+          'On Tecno, Infinix, and itel phones, allow Task Flow under '
+          'App management > App launch so reminders can run in the background.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () async {
+              Navigator.of(dialogContext).pop();
+              await openAppSettings();
+            },
+            child: const Text('Open Settings'),
+          ),
+        ],
+      ),
+    );
+  }
+
   // Schedule notification for a specific time
   static Future<void> scheduleNotification({
     required String taskId,
@@ -87,20 +144,72 @@ class NotificationService {
 
     final notificationDetails = NotificationDetails(android: androidDetails);
 
-    await _notificationsPlugin.zonedSchedule(
-      taskId.hashCode,
+    final androidPlugin =
+        _notificationsPlugin.resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>();
+    var scheduleMode = AndroidScheduleMode.inexactAllowWhileIdle;
+    if (androidPlugin != null) {
+      try {
+        if (await androidPlugin.canScheduleExactNotifications() == true) {
+          scheduleMode = AndroidScheduleMode.exactAllowWhileIdle;
+        }
+      } on PlatformException {
+        scheduleMode = AndroidScheduleMode.inexactAllowWhileIdle;
+      }
+    }
+
+    try {
+      await _schedule(
+        taskId.hashCode,
+        title,
+        body,
+        scheduleDate,
+        notificationDetails,
+        scheduleMode,
+      );
+    } on PlatformException {
+      if (scheduleMode != AndroidScheduleMode.exactAllowWhileIdle) rethrow;
+      await _schedule(
+        taskId.hashCode,
+        title,
+        body,
+        scheduleDate,
+        notificationDetails,
+        AndroidScheduleMode.inexactAllowWhileIdle,
+      );
+    }
+  }
+
+  static Future<void> _schedule(
+    int notificationId,
+    String title,
+    String body,
+    tz.TZDateTime scheduleDate,
+    NotificationDetails details,
+    AndroidScheduleMode scheduleMode,
+  ) {
+    return _notificationsPlugin.zonedSchedule(
+      notificationId,
       title,
       body,
       scheduleDate,
-      notificationDetails,
-      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-      matchDateTimeComponents: DateTimeComponents.dateAndTime,
+      details,
+      androidScheduleMode: scheduleMode,
     );
   }
 
   // Cancel Notifications
   static Future<void> cancelNotification(String taskId) async {
     await _notificationsPlugin.cancel(taskId.hashCode);
+  }
+
+  static Future<void> cancelNotificationById(int notificationId) async {
+    await _notificationsPlugin.cancel(notificationId);
+  }
+
+  static Future<Set<int>> pendingNotificationIds() async {
+    final requests = await _notificationsPlugin.pendingNotificationRequests();
+    return requests.map((request) => request.id).toSet();
   }
 
   static Future<void> cancelAllNotifications() async {

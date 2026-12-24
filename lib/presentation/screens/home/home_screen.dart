@@ -4,9 +4,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
-import 'package:task_management_app/global/snackbar.dart';
+import 'package:task_management_app/logic/provider/settings_provider.dart';
 import 'package:task_management_app/logic/provider/task_provider.dart';
 import 'package:task_management_app/logic/services/notification_service.dart';
 import 'package:task_management_app/core/constants/app_colors.dart';
@@ -38,25 +37,19 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      bool granted =
-          await NotificationService.checkAndRequestPermission(context);
-
-      if (!granted) {
-        showFloatingSnackBar(
-          context,
-          message: "Enable notification to receive task reminders.",
-          backgroundColor: AppColors.primary,
-          action: SnackBarAction(
-            label: "Open Settings",
-            textColor: AppColors.white,
-            onPressed: () async => await openAppSettings(),
-          ),
-          duration: const Duration(seconds: 4),
-        );
-      }
-
-      context.read<TaskProvider>().listenToTasks();
+      final settingsProvider = context.read<SettingsProvider>();
+      await settingsProvider.initialized;
+      if (!mounted) return;
+      context.read<TaskProvider>().listenToTasks(
+            notificationsEnabled: settingsProvider.notificationEnabled,
+          );
     });
+  }
+
+  Future<void> _prepareReminderNotifications() async {
+    await NotificationService.checkAndRequestPermission(context);
+    await NotificationService.requestExactAlarmPermission();
+    await NotificationService.showRestrictedDeviceReminder(context);
   }
 
   void _openAddTaskBottomSheet(BuildContext context) {
@@ -71,6 +64,7 @@ class _HomeScreenState extends State<HomeScreen> {
         text: "New Task",
         buttonText: "Add",
         controller: titleController,
+        onBeforeSubmit: (_) => _prepareReminderNotifications(),
         onPressed: () {
           final taskTitle = titleController.text.trim();
           if (taskTitle.isEmpty) return;
@@ -163,6 +157,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                 reminderDateTime: tasks['reminder'] != null
                                     ? (tasks['reminder'] as Timestamp).toDate()
                                     : null,
+                                onBeforeReminderSubmit: (_) =>
+                                    _prepareReminderNotifications(),
                                 onStatusToggle: (value) {
                                   HapticFeedback.selectionClick();
                                   context
