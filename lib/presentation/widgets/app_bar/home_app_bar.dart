@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:task_management_app/logic/services/auth_service.dart';
+import 'package:task_flow/logic/services/auth_service.dart';
 
 class HomeAppBar extends StatelessWidget {
   const HomeAppBar({super.key});

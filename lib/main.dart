@@ -5,15 +5,15 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:task_management_app/firebase_options.dart';
-import 'package:task_management_app/logic/provider/settings_provider.dart';
-import 'package:task_management_app/logic/provider/theme_provider.dart';
-import 'package:task_management_app/logic/services/auth_service.dart';
-import 'package:task_management_app/logic/provider/task_provider.dart';
-import 'package:task_management_app/presentation/screens/home/home_screen.dart';
-import 'package:task_management_app/presentation/screens/splash/splash_screen.dart';
-import 'package:task_management_app/logic/services/notification_service.dart';
-import 'package:task_management_app/core/constants/app_colors.dart';
+import 'package:task_flow/firebase_options.dart';
+import 'package:task_flow/logic/provider/settings_provider.dart';
+import 'package:task_flow/logic/provider/theme_provider.dart';
+import 'package:task_flow/logic/services/auth_service.dart';
+import 'package:task_flow/logic/provider/task_provider.dart';
+import 'package:task_flow/presentation/screens/home/home_screen.dart';
+import 'package:task_flow/presentation/screens/splash/splash_screen.dart';
+import 'package:task_flow/logic/services/notification_service.dart';
+import 'package:task_flow/core/constants/app_colors.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();

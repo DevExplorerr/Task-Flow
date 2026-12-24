@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:task_management_app/logic/provider/settings_provider.dart';
-import 'package:task_management_app/logic/provider/task_provider.dart';
-import 'package:task_management_app/logic/provider/theme_provider.dart';
-import 'package:task_management_app/main.dart';
+import 'package:task_flow/logic/provider/settings_provider.dart';
+import 'package:task_flow/logic/provider/task_provider.dart';
+import 'package:task_flow/logic/provider/theme_provider.dart';
+import 'package:task_flow/main.dart';
 
 void main() {
   testWidgets('App loads without crashing', (WidgetTester tester) async {

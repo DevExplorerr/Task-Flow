@@ -2,8 +2,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:task_management_app/logic/services/notification_service.dart';
-import 'package:task_management_app/logic/services/reminder_sync_plan.dart';
+import 'package:task_flow/logic/services/notification_service.dart';
+import 'package:task_flow/logic/services/reminder_sync_plan.dart';
 
 class TaskProvider extends ChangeNotifier {
   final FirebaseAuth _auth = FirebaseAuth.instance;

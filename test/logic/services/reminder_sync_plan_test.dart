@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:task_management_app/logic/services/reminder_sync_plan.dart';
+import 'package:task_flow/logic/services/reminder_sync_plan.dart';
 
 void main() {
   group('createReminderSyncPlan', () {

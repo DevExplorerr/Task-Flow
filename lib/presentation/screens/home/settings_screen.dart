@@ -3,12 +3,12 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
-import 'package:task_management_app/core/constants/app_colors.dart';
-import 'package:task_management_app/logic/provider/settings_provider.dart';
-import 'package:task_management_app/logic/provider/task_provider.dart';
-import 'package:task_management_app/logic/provider/theme_provider.dart';
-import 'package:task_management_app/presentation/widgets/app_bar/custom_app_bar.dart';
-import 'package:task_management_app/presentation/widgets/buttons/custom_button.dart';
+import 'package:task_flow/core/constants/app_colors.dart';
+import 'package:task_flow/logic/provider/settings_provider.dart';
+import 'package:task_flow/logic/provider/task_provider.dart';
+import 'package:task_flow/logic/provider/theme_provider.dart';
+import 'package:task_flow/presentation/widgets/app_bar/custom_app_bar.dart';
+import 'package:task_flow/presentation/widgets/buttons/custom_button.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});

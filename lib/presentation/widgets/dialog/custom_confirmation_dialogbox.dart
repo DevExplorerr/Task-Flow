@@ -2,8 +2,8 @@
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:task_management_app/core/constants/app_colors.dart';
-import 'package:task_management_app/presentation/widgets/buttons/custom_button.dart';
+import 'package:task_flow/core/constants/app_colors.dart';
+import 'package:task_flow/presentation/widgets/buttons/custom_button.dart';
 
 class CustomConfirmationDialogbox extends StatelessWidget {
   final VoidCallback onPressed;

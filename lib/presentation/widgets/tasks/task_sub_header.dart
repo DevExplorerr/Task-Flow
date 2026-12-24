@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:task_management_app/presentation/widgets/dialog/custom_confirmation_dialogbox.dart';
+import 'package:task_flow/presentation/widgets/dialog/custom_confirmation_dialogbox.dart';
 import '../../../core/constants/app_colors.dart';
 
 class TaskSubHeader extends StatelessWidget {

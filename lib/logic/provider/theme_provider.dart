@@ -2,7 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:task_management_app/core/theme/app_theme.dart';
+import 'package:task_flow/core/theme/app_theme.dart';
 
 class ThemeProvider extends ChangeNotifier {
   final SharedPreferences? prefs;
